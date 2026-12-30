@@ -8,6 +8,29 @@ Python module and client for Danfoss Air HRV systems.
 
     python -m pydanfossair --host IP_ADDRESS
 
+### Read device information
+
+```python
+from pydanfossair.danfossclient import DanfossClient
+
+info = DanfossClient("IP_ADDRESS").read_device_info()
+print(info.ccm_product_code, info.ccm_firmware_revision)
+print(info.unit_type_code, info.unit_firmware_revision)
+```
+
+This optional call reads eight registers over one TCP connection. Run it
+separately from `read_all()` and avoid other TCP clients during the read.
+
+| Device | Serial | Code | Hardware | Firmware |
+| --- | --- | --- | --- | --- |
+| CCM | `ccm_serial` | `ccm_product_code` | `ccm_hardware_revision` | `ccm_firmware_revision` |
+| Ventilation unit | `unit_serial` | `unit_type_code` | `unit_hardware_revision` | `unit_firmware_revision` |
+
+Serials and codes are unsigned integers. Use the CCM serial to identify
+the controller. Treat zero as unavailable and keep serials out of logs.
+Revisions are decimal strings such as `"02.07"`. Type code 2 can refer to
+either W2 or A2, so the API does not infer a model name.
+
 ### Send update command
 
     python -m pydanfossair --host IP_ADDRESS --command COMMAND
