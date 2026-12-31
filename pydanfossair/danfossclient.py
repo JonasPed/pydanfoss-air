@@ -6,6 +6,7 @@ from .commands import UpdateCommand
 from .device_info import DeviceInfo, read_device_info
 from .operation_mode import OperationMode
 
+TCP_PORT = 30046
 DEFAULT_TIMEOUT = 5
 
 
@@ -23,7 +24,7 @@ class DanfossClient:
     def command(self, command):
         with python_socket(AF_INET, SOCK_STREAM) as danfoss_socket:
             danfoss_socket.settimeout(self._timeout)
-            danfoss_socket.connect((self._host, 30046))
+            danfoss_socket.connect((self._host, TCP_PORT))
             result = self._command(command, danfoss_socket)
             danfoss_socket.close()
 
@@ -33,7 +34,7 @@ class DanfossClient:
         """Read CCM and ventilation unit information over one TCP connection."""
         with python_socket(AF_INET, SOCK_STREAM) as danfoss_socket:
             danfoss_socket.settimeout(self._timeout)
-            danfoss_socket.connect((self._host, 30046))
+            danfoss_socket.connect((self._host, TCP_PORT))
             return read_device_info(danfoss_socket)
 
     def read_all(self):
@@ -41,7 +42,7 @@ class DanfossClient:
 
         with python_socket(AF_INET, SOCK_STREAM) as danfoss_socket:
             danfoss_socket.settimeout(self._timeout)
-            danfoss_socket.connect((self._host, 30046))
+            danfoss_socket.connect((self._host, TCP_PORT))
             for command in ReadCommand:
                 result[command] = self._command(command, danfoss_socket)
 
