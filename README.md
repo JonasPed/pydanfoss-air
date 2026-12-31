@@ -10,6 +10,13 @@ Python module and client for Danfoss Air HRV systems.
 
 ### Read device information
 
+    python -m pydanfossair --host IP_ADDRESS --device-info
+
+This read-only option prints both serial numbers. Remove them before
+sharing the output. You cannot combine `--device-info` with `--command`.
+
+To read the same information from Python:
+
 ```python
 from pydanfossair.danfossclient import DanfossClient
 

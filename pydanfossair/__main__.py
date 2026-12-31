@@ -12,11 +12,26 @@ def main():
     '''
     parser = argparse.ArgumentParser("pydanfossair")
     parser.add_argument("--host", action="store", required=True)
-    parser.add_argument("--command", action="store", required=False)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--command", action="store", required=False)
+    group.add_argument("--device-info", action="store_true",
+                       help="Show CCM and ventilation unit details, including serial numbers")
 
     args = parser.parse_args()
 
     client = danfossclient.DanfossClient(args.host)
+
+    if args.device_info:
+        info = client.read_device_info()
+        print(f"CCM serial: {info.ccm_serial}")
+        print(f"CCM product code: {info.ccm_product_code}")
+        print(f"CCM hardware revision: {info.ccm_hardware_revision}")
+        print(f"CCM firmware revision: {info.ccm_firmware_revision}")
+        print(f"Ventilation unit serial: {info.unit_serial}")
+        print(f"Ventilation unit type code: {info.unit_type_code}")
+        print(f"Ventilation unit hardware revision: {info.unit_hardware_revision}")
+        print(f"Ventilation unit firmware revision: {info.unit_firmware_revision}")
+        return
 
     if args.command is not None:
         if args.command == "boost_on":
