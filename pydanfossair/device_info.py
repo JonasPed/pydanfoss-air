@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass, field
 
+from .commands import DeviceInfoCommand
+
 
 @dataclass(frozen=True)
 class DeviceInfo:
@@ -23,8 +25,8 @@ def _revision(data):
 
 def read_device_info(sock):
     """Read the eight identity registers on a connected socket."""
-    def read(address, register, size=2):
-        sock.sendall(bytes([address, 4, 0, register]))
+    def read(command: DeviceInfoCommand, size=2):
+        sock.sendall(command.value)
         frame = bytearray()
         while len(frame) < 63:
             chunk = sock.recv(63 - len(frame))
@@ -33,13 +35,13 @@ def read_device_info(sock):
             frame.extend(chunk)
         return frame[:size]
 
-    product = read(0, 19)
-    revisions = read(0, 21, 4)
-    ccm_serial = read(0, 22, 4)
-    unit_type = read(4, 19)
-    hardware = read(4, 34)
-    firmware = read(4, 35)
-    unit_serial = read(4, 36) + read(4, 37)
+    product = read(DeviceInfoCommand.ccm_product_code)
+    revisions = read(DeviceInfoCommand.ccm_revisions, size=4)
+    ccm_serial = read(DeviceInfoCommand.ccm_serial, size=4)
+    unit_type = read(DeviceInfoCommand.unit_type_code)
+    hardware = read(DeviceInfoCommand.unit_hardware_revision)
+    firmware = read(DeviceInfoCommand.unit_firmware_revision)
+    unit_serial = read(DeviceInfoCommand.unit_serial_high) + read(DeviceInfoCommand.unit_serial_low)
 
     return DeviceInfo(
         ccm_serial=int.from_bytes(ccm_serial, "big"),
