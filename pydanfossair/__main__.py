@@ -11,9 +11,9 @@ def main():
     Main method
     '''
     parser = argparse.ArgumentParser("pydanfossair")
-    parser.add_argument("--host", action="store", required=True)
+    parser.add_argument("--host", required=True)
     group = parser.add_mutually_exclusive_group()
-    group.add_argument("--command", action="store", required=False)
+    group.add_argument("--command")
     group.add_argument("--device-info", action="store_true",
                        help="Show CCM and ventilation unit details, including serial numbers")
 
